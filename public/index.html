@@ -2,9 +2,41 @@
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <style>
+    body{
+      margin: 0;
+    }
+    canvas{
+      top:0;
+      left:0;
+      position: fixed;
+      display: block;
+      touch-action: none;
+    }
+    #jump{
+      position:fixed;
+      right:20%;
+      bottom: 50%;
+      transform: translate(50%,50%);
+      z-index: 1;
+      width: 20%;
+      height: 40%;
+    }
+    #reload{
+      position:fixed;
+      right:50%;
+      bottom: 50%;
+      transform: translate(50%,50%);
+      z-index: 1;
+      width: 20%;
+      height: 40%;
+    }
+  </style>
 </head>
 <body>
   <button id="jump">Jump</button>
+  <button id="reload">reload</button>
+
 
   <script>
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
@@ -19,8 +51,10 @@
       if (msg.type === 'welcome') localStorage.setItem('id', msg.id);
     };
 
-    document.getElementById('jump').addEventListener('pointerdown',
-      () => ws.send(JSON.stringify({ type: 'jump' })));
   </script>
+  <script src="vector.js"></script>
+  <script src="joystick.js"></script>
+  <script src="controller.js"></script>
+  
 </body>
 </html>
