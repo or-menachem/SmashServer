@@ -9,8 +9,15 @@
   <script>
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
 
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'join' }));
-    ws.onmessage = e => console.log('Server says:', e.data);
+        ws.onopen = () => {
+      const savedId = localStorage.getItem('id');
+      ws.send(JSON.stringify({ type: 'join', id: savedId ? Number(savedId) : null }));
+    };
+
+    ws.onmessage = e => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'welcome') localStorage.setItem('id', msg.id);
+    };
 
     document.getElementById('jump').addEventListener('pointerdown',
       () => ws.send(JSON.stringify({ type: 'jump' })));
