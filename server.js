@@ -22,9 +22,14 @@ const server = app.listen(process.env.PORT || 3000, () => {
 const wss = new WebSocketServer({ server });
 
 let game = null;
-let nextId = 1;
-const usedIds = new Set();
+const players = new Map();   // id -> that phone's connection
 const MAX_PLAYERS = 2;
+
+function lowestFreeId() {
+  let id = 1;
+  while (players.has(id)) id++;
+  return id;
+}
 
 wss.on('connection', ws => {
   ws.on('message', raw => {
@@ -38,18 +43,27 @@ wss.on('connection', ws => {
     }
 
     if (msg.type === 'join') {
-      if (usedIds.size >= MAX_PLAYERS) {
+      const savedId = Number(msg.id);
+      const validSaved = savedId >= 1 && savedId <= MAX_PLAYERS;
+
+      if (validSaved && players.has(savedId)) {
+        // same phone coming back while its old connection is still hanging around:
+        // drop the ghost and give the id back to this phone
+        const ghost = players.get(savedId);
+        ghost.replaced = true;
+        ghost.close();
+        ws.id = savedId;
+      } else if (validSaved) {
+        ws.id = savedId;                             // welcome back
+      } else if (players.size >= MAX_PLAYERS) {
         ws.send(JSON.stringify({ type: 'full' }));
         ws.close();
         return;
-      }
-      if (msg.id && !usedIds.has(msg.id)) {
-        ws.id = msg.id;                              // welcome back
-        nextId = Math.max(nextId, msg.id + 1);       // don't hand this id to someone new
       } else {
-        ws.id = nextId++;                            // new player
+        ws.id = lowestFreeId();                      // new player gets the lowest free number
       }
-      usedIds.add(ws.id);
+
+      players.set(ws.id, ws);
       ws.send(JSON.stringify({ type: 'welcome', id: ws.id }));
       console.log('Player ' + ws.id + ' joined');
     }
@@ -60,8 +74,8 @@ wss.on('connection', ws => {
 
   ws.on('close', () => {
     if (ws === game) { game = null; console.log('Game left'); }
-    else if (ws.id) {
-      usedIds.delete(ws.id);
+    else if (ws.id && !ws.replaced) {
+      players.delete(ws.id);
       if (game) game.send(JSON.stringify({ type: 'leave', id: ws.id }));
     }
   });
