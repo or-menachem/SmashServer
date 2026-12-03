@@ -30,6 +30,10 @@ setInterval(()=>{
 
 document.getElementById('jump').addEventListener('pointerdown',
 () => ws.send(JSON.stringify({ type: 'jump' })));
+document.getElementById('attack').addEventListener('pointerdown',
+() => ws.send(JSON.stringify({ type: 'attack' })));
+document.getElementById('special').addEventListener('pointerdown',
+() => ws.send(JSON.stringify({ type: 'special' })));
 document.getElementById('reload').addEventListener('pointerdown', ()=>window.location.reload())
 
 // fullscreen + landscape (browsers only allow this after a tap)

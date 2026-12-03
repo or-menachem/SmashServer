@@ -3,7 +3,6 @@ const { WebSocketServer } = require('ws');
 const os = require('os');
 const qrcode = require('qrcode-terminal');
 const QRCode = require('qrcode');
-
 const ip = Object.values(os.networkInterfaces()).flat()
   .find(i => i.family === 'IPv4' && !i.internal).address;
 const url = `http://${ip}:3000`;
@@ -25,6 +24,7 @@ const wss = new WebSocketServer({ server });
 let game = null;
 let nextId = 1;
 const usedIds = new Set();
+const MAX_PLAYERS = 2;
 
 wss.on('connection', ws => {
   ws.on('message', raw => {
@@ -38,6 +38,11 @@ wss.on('connection', ws => {
     }
 
     if (msg.type === 'join') {
+      if (usedIds.size >= MAX_PLAYERS) {
+        ws.send(JSON.stringify({ type: 'full' }));
+        ws.close();
+        return;
+      }
       if (msg.id && !usedIds.has(msg.id)) {
         ws.id = msg.id;                              // welcome back
         nextId = Math.max(nextId, msg.id + 1);       // don't hand this id to someone new
