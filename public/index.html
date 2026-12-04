@@ -114,14 +114,17 @@
     #wellJ {left:72vw; top:36vh; width:calc(var(--u)*26); height:calc(var(--u)*26);}
 
     /* small reload button, like a home button */
-    #reload{
+    #reload, #fs{
       position:fixed; z-index:2; left:50%; bottom:calc(var(--u)*7); transform:translateX(-50%);
       width:calc(var(--u)*9); height:calc(var(--u)*9); border-radius:50%;
       border:calc(var(--u)*0.5) solid #ffffff22; background:#0f0d16;
       color:#a39fba; font-size:calc(var(--u)*4.5); line-height:1; padding:0;
       box-shadow:inset 0 calc(var(--u)*0.6) calc(var(--u)*1.2) #000;
     }
-    #reload.down{color:#fff}
+    #reload.down, #fs.down{color:#fff}
+    /* auto-fullscreen toggle, right of the reload button; dim + crossed out when off */
+    #fs{left:calc(50% + var(--u)*12)}
+    #fs.off{opacity:0.45; text-decoration:line-through}
 
     canvas{position:fixed; inset:0; z-index:1; display:block; touch-action:none}
   </style>
@@ -143,6 +146,7 @@
   <button class="btn" id="special"><b>B</b><small>special</small></button>
   <button class="btn" id="jump"><b>X</b><small>jump</small></button>
   <button id="reload" aria-label="reload">&#x21bb;</button>
+  <button id="fs" aria-label="auto fullscreen">&#x26F6;</button>
 
   <script>
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);

@@ -62,9 +62,21 @@ bindButton('reload',  () => window.location.reload());
 // no long-press menu / text selection on the buttons
 addEventListener('contextmenu', e => e.preventDefault());
 
+// auto fullscreen on/off (remembered on this device, on by default)
+let autoFullscreen = localStorage.getItem('autoFullscreen') !== 'off';
+const fsButton = document.getElementById('fs');
+fsButton.classList.toggle('off', !autoFullscreen);
+fsButton.addEventListener('pointerdown', e => {
+    e.stopPropagation();   // don't let this tap trigger the auto fullscreen below
+    autoFullscreen = !autoFullscreen;
+    localStorage.setItem('autoFullscreen', autoFullscreen ? 'on' : 'off');
+    fsButton.classList.toggle('off', !autoFullscreen);
+    if (!autoFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+});
+
 // fullscreen + landscape (browsers only allow this after a tap)
 addEventListener('pointerdown', async () => {
-    if (document.fullscreenElement) return;
+    if (!autoFullscreen || document.fullscreenElement) return;
     try {
         await document.documentElement.requestFullscreen();
         await screen.orientation.lock('landscape');
