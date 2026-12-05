@@ -13,6 +13,7 @@ class Joystick{
         this.radius = radius
         this.handleRadius = handleRadius;
         this.handleFriction=0.5;
+        this.grabScale=1.8;   // how far outside the stick you can still grab it (1 = exactly the stick)
         this.ondrag=false;
         this.touchPos = new Vector2(0,0);
         this.pointerId = null;
@@ -21,7 +22,7 @@ class Joystick{
     listener(){
         addEventListener('pointerdown', e=>{
             const p = new Vector2(e.pageX, e.pageY);
-            if(p.sub(this.origin).mag() > this.radius) return; // only grab when touching the stick
+            if(p.sub(this.origin).mag() > this.radius * this.grabScale) return; // only grab near the stick (a bit outside counts too)
             this.pointerId = e.pointerId;
             this.touchPos = p;
             this.ondrag=true;

@@ -39,9 +39,16 @@ wss.on('connection', ws => {
     if (msg.type === 'host') {            // Unity says "I'm the game"
       game = ws;
       console.log('Game connected');
+      // phones that stayed connected while the game restarted: tell the game they're here
+      players.forEach((player, id) => game.send(JSON.stringify({ type: 'join', id })));
       return;
     }
-
+    if(ws===game){
+      players.forEach((player)=>{
+        player.send(JSON.stringify(msg));
+      })
+      return;
+    }
     if (msg.type === 'join') {
       const savedId = Number(msg.id);
       const validSaved = savedId >= 1 && savedId <= MAX_PLAYERS;

@@ -1,6 +1,7 @@
 
 const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
 document.body.append(canvas);
+canvas.classList.add('hidden')
 let width, height;
 let lastX = 0;
 let lastY = 0;
@@ -29,6 +30,7 @@ function send(msg){
 }
 
 setInterval(()=>{
+    if (canvas.classList.contains('hidden')) return;   // menu: no stick, so don't burn the phone's CPU 120 times a second
     context.clearRect(0, 0, width, height);   // see-through: the controller body is drawn in CSS
     joystick.update();
     let currentX = Math.round(joystick.getValue().x * 10) / 10;
@@ -58,6 +60,23 @@ bindButton('jump',    () => send({ type: 'jump' }));
 bindButton('attack',  () => send({ type: 'attack' }));
 bindButton('special', () => send({ type: 'special' }));
 bindButton('reload',  () => window.location.reload());
+bindButton('menuReload', () => window.location.reload());
+
+// ready is a toggle in Unity; the button turns green when Unity answers with readyState (see index.html)
+bindButton('ready', () => send({ type: 'ready' }));
+
+//character select
+const characterButtons = document.querySelectorAll('.character');
+characterButtons.forEach(button=>{
+    button.addEventListener('pointerdown', ()=>{
+        send({type:"pick", character:Number(button.dataset.character)});
+        // only the tapped card stays highlighted
+        characterButtons.forEach(b => b.classList.remove('picked'));
+        button.classList.add('picked');
+    })
+})
+
+
 
 // no long-press menu / text selection on the buttons
 addEventListener('contextmenu', e => e.preventDefault());
