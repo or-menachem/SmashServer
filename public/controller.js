@@ -62,19 +62,38 @@ bindButton('special', () => send({ type: 'special' }));
 bindButton('reload',  () => window.location.reload());
 bindButton('menuReload', () => window.location.reload());
 
-// ready is a toggle in Unity; the button turns green when Unity answers with readyState (see index.html)
-bindButton('ready', () => send({ type: 'ready' }));
-
-//character select
+//character select (remembered on this phone, so a reload keeps your pick)
 const characterButtons = document.querySelectorAll('.character');
+const roster = document.querySelector('.roster');
+let picked = localStorage.getItem('picked') !== null ? Number(localStorage.getItem('picked')) : null;
+
+function highlight(){
+    characterButtons.forEach(b => b.classList.toggle('picked', Number(b.dataset.character) === picked));
+}
+highlight();
+
 characterButtons.forEach(button=>{
     button.addEventListener('pointerdown', ()=>{
-        send({type:"pick", character:Number(button.dataset.character)});
-        // only the tapped card stays highlighted
-        characterButtons.forEach(b => b.classList.remove('picked'));
-        button.classList.add('picked');
+        picked = Number(button.dataset.character);
+        localStorage.setItem('picked', picked);
+        highlight();
+        // tell the game now if it's listening; if you were ready with another fighter, the game un-readies you
+        send({type:"pick", character:picked});
     })
 })
+
+// ready: ask the game for the opposite of what it shows, and always include the pick.
+// the button only turns green when the game answers (readyState in index.html)
+const readyButton = document.getElementById('ready');
+bindButton('ready', () => {
+    if (picked === null) {           // no fighter yet: shake the cards instead
+        roster.classList.remove('nudge');
+        void roster.offsetWidth;     // restart the animation
+        roster.classList.add('nudge');
+        return;
+    }
+    send({ type: 'ready', ready: !readyButton.classList.contains('ready'), character: picked });
+});
 
 
 

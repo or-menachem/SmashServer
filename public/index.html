@@ -387,6 +387,22 @@
         0 0 calc(var(--u)*5) #5fe39a80;
     }
 
+    /* while ready: the other cards fade out (tapping one un-readies you) */
+    #menu.is-ready .character:not(.picked) {
+      opacity: .4;
+    }
+
+    /* Ready pressed without a fighter: the cards give a little shake */
+    .roster.nudge {
+      animation: nudge .35s;
+    }
+    @keyframes nudge {
+      20% { transform: translateX(calc(var(--u)*-2)); }
+      40% { transform: translateX(calc(var(--u)*2)); }
+      60% { transform: translateX(calc(var(--u)*-1.5)); }
+      80% { transform: translateX(calc(var(--u)*1)); }
+    }
+
     #ready.ready::after {
       content: " ✓";
     }
@@ -537,15 +553,22 @@
         screens.forEach(name =>
           document.getElementById(name).classList.toggle('hidden', name !== msg.screen));
         canvas.classList.toggle('hidden', msg.screen !== 'battle');   // the stick only in battle
-        document.getElementById('ready').classList.remove('ready');  // Unity resets ready on every switch
+        setReadyLook(false);  // Unity resets ready on every switch
       }
       // Unity says if a player is ready: every phone gets it, only that player's phone changes
       if (msg.type === 'readyState' && msg.player === myId) {
-        document.getElementById('ready').classList.toggle('ready', msg.ready);
+        setReadyLook(msg.ready);
       }
     };
 
+    // green Ready button + dimmed cards (your pick is locked in) while ready
+    function setReadyLook(ready) {
+      document.getElementById('ready').classList.toggle('ready', ready);
+      document.getElementById('menu').classList.toggle('is-ready', ready);
+    }
+
     ws.onclose = () => {
+      setReadyLook(false);   // the game un-readies you when you leave, so match it
       if (statusEl.textContent === 'game is full') return;
       statusEl.textContent = 'disconnected - tap ↻';
       statusEl.className = 'status bad';
