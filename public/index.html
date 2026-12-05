@@ -398,7 +398,8 @@
     /* small reload button, like a home button */
     #reload,
     #fs,
-    #menuReload {
+    #menuReload,
+    #menuFs {
       position: fixed;
       z-index: 2;
       left: 50%;
@@ -418,7 +419,8 @@
 
     #reload.down,
     #fs.down,
-    #menuReload.down {
+    #menuReload.down,
+    #menuFs.down {
       color: #fff
     }
 
@@ -436,7 +438,17 @@
       top: calc(3vh + var(--u)*5);
       transform: none;
     }
-    #fs.off {
+    /* menu fullscreen toggle: just left of the menu reload */
+    #menuFs {
+      z-index: 3;
+      left: auto;
+      bottom: auto;
+      right: calc(2vw + var(--u)*17);
+      top: calc(3vh + var(--u)*5);
+      transform: none;
+    }
+    #fs.off,
+    #menuFs.off {
       opacity: 0.45;
       text-decoration: line-through
     }
@@ -473,6 +485,7 @@
   </div>
   <div id="menu">
     <button id="menuReload" aria-label="reload">&#x21bb;</button>
+    <button id="menuFs" aria-label="auto fullscreen">&#x26F6;</button>
     <div class="panel">
       <div class="lightbar"></div>
       <div class="menu-top">

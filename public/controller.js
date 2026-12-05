@@ -83,15 +83,16 @@ addEventListener('contextmenu', e => e.preventDefault());
 
 // auto fullscreen on/off (remembered on this device, on by default)
 let autoFullscreen = localStorage.getItem('autoFullscreen') !== 'off';
-const fsButton = document.getElementById('fs');
-fsButton.classList.toggle('off', !autoFullscreen);
-fsButton.addEventListener('pointerdown', e => {
+// two toggles (battle + menu) showing the same setting
+const fsButtons = [document.getElementById('fs'), document.getElementById('menuFs')];
+fsButtons.forEach(b => b.classList.toggle('off', !autoFullscreen));
+fsButtons.forEach(fsButton => fsButton.addEventListener('pointerdown', e => {
     e.stopPropagation();   // don't let this tap trigger the auto fullscreen below
     autoFullscreen = !autoFullscreen;
     localStorage.setItem('autoFullscreen', autoFullscreen ? 'on' : 'off');
-    fsButton.classList.toggle('off', !autoFullscreen);
+    fsButtons.forEach(b => b.classList.toggle('off', !autoFullscreen));
     if (!autoFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-});
+}));
 
 // fullscreen + landscape (browsers only allow this after a tap)
 addEventListener('pointerdown', async () => {
